@@ -1,0 +1,32 @@
+name: Patch IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      ipa_urls:
+        description: "Direct URL(s) of the IPA or its parts, space separated, in order"
+        required: true
+
+jobs:
+  patch:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download input
+        run: |
+          i=0
+          for u in ${{ github.event.inputs.ipa_urls }}; do
+            i=$((i+1)); curl -fL -o "in.part$i" "$u"
+          done
+          ls -la in.part*
+
+      - name: Build, inject, zip
+        run: |
+          chmod +x patch_ipa.sh
+          ./patch_ipa.sh in.part*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AmongUs-patched-ipa
+          path: AmongUs-patched.ipa

@@ -1,0 +1,25 @@
+name: Build AmongMenu dylib
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile
+        run: |
+          xcrun --sdk iphoneos clang++ -arch arm64 -std=c++17 -O2 \
+            -miphoneos-version-min=14.0 -fobjc-arc -dynamiclib \
+            -framework UIKit -framework Foundation -framework QuartzCore \
+            -install_name @rpath/AmongMenu.dylib \
+            src/features.cpp src/Menu.mm -o AmongMenu.dylib
+          file AmongMenu.dylib
+          codesign -f -s - AmongMenu.dylib || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AmongMenu-dylib
+          path: AmongMenu.dylib
